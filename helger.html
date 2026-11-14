@@ -13,7 +13,7 @@
   :root{
     --bg:#fff8ef; --ink:#2b2d42; --ink2:#5a6072;
     --card:#ffffff; --key:#ece6dc; --line:#ddd6ca;
-    --accent:#1d6f5c; --accent2:#d9efe8; --summer:#fdf0c8; --past:#d8d3ca;
+    --accent:#1d6f5c; --accent2:#d9efe8; --summer:#fdf0c8; --past:#d8d3ca; --lov:#dcebfb; --lovb:#8fb6e6;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -56,6 +56,7 @@
   .legend i.p{background:var(--accent);border-color:var(--accent)}
   .legend i.l{background:var(--accent2);border-color:var(--accent)}
   .legend i.x{background:var(--past);border-color:var(--past)}
+  .legend i.v{background:var(--lov);border-color:var(--lovb)}
 
   .year{display:flex;flex-direction:column;gap:8px}
   .yh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -65,6 +66,7 @@
   .w{aspect-ratio:1;border:2px solid var(--line);border-radius:6px;background:#fff;padding:0;position:relative;
     font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
   .w.summer{background-color:var(--summer);border-color:#ecd99a}
+  .w.lov{background-color:var(--lov);border-color:var(--lovb)}
   .w.plan{background-color:var(--accent2);border-color:var(--accent)}
   .w.prot{background-color:var(--accent);border-color:var(--accent);color:#fff}
   .w.past{background-color:var(--past);border-color:var(--past)}
@@ -84,6 +86,7 @@
   .scrim{position:fixed;inset:0;background:rgba(30,32,45,.42);display:flex;align-items:flex-end;justify-content:center;z-index:10}
   .sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;
     padding:18px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+  .sheet>*{flex:none}
   .shh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .shh h2{margin:0;font-size:21px;font-weight:900}
   .shh .meta{font-size:14px;font-weight:700;color:var(--ink2);margin-top:3px}
@@ -109,6 +112,10 @@
   .kidedit{display:grid;grid-template-columns:28px 1fr 150px 36px;gap:8px;align-items:center}
   .kidedit .c{width:28px;height:28px;border-radius:50%;border:0}
   .kidedit .x{height:36px;border:0;border-radius:10px;background:var(--key);font-weight:900}
+  select{width:100%;font-family:inherit;font-size:16px;font-weight:800;border-radius:12px;border:2px solid var(--key);background:#fff;padding:10px 12px;color:var(--ink);-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6072' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .lovnote{background:var(--lov);border:2px solid var(--lovb);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800}
+  .nudge{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:2px dashed var(--lovb);border-radius:18px;padding:12px 14px;text-align:left;font-size:15px;font-weight:800}
+  .nudge small{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
   .bdnote{background:#fff;border:2px solid var(--key);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800}
 
   /* onboarding */
@@ -123,7 +130,7 @@
 /* ---------- state ---------- */
 const KEY="helger-v1";
 const COLORS=["#e0603f","#3a6fd8","#9a5cc6","#c98a0c"];
-const DEF={kids:[],weeks:{},view:"all",showPast:false,since:null};
+const DEF={kids:[],weeks:{},view:"all",showPast:false,since:null,lov:null,lovAsked:false};
 let S;
 try{ S=Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ S=structuredClone(DEF); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -167,6 +174,40 @@ function range(sat){ const sun=add(sat,1);
   return sat.getMonth()===sun.getMonth()? `${sat.getDate()}–${sun.getDate()} ${MON[sun.getMonth()]}` : `${sat.getDate()} ${MON[sat.getMonth()]} – ${sun.getDate()} ${MON[sun.getMonth()]}`; }
 const isSummer=d=>{const m=d.getMonth();return m>=5&&m<=7};
 
+/* ---------- skollov ----------
+   Kommunen bestämmer loven. Sportlovsveckan följer i praktiken länet och ligger fast år från år,
+   övriga lov följer nationella mönster. Kontrollerat mot Norrtälje 2026/27 och 2027/28. */
+const LAN=[["Blekinge",8],["Dalarna",9],["Gotland",9],["Gävleborg",9],["Halland",8],["Jämtland",10],["Jönköping",7],
+  ["Kalmar",8],["Kronoberg",8],["Norrbotten",10],["Skåne",8],["Stockholm",9],["Södermanland",8],["Uppsala",8],
+  ["Värmland",9],["Västerbotten",10],["Västernorrland",10],["Västmanland",9],["Västra Götaland",7],["Örebro",8],["Östergötland",8]];
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+  mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
+function isoMonday(y,w){ const j4=new Date(y,0,4); const mon=add(j4,-((j4.getDay()+6)%7)); return add(mon,(w-1)*7); }
+const lovCache={};
+function lovWeeks(y){ // returns [{name,mon}] for one-week lovs in calendar year y
+  const L=S.lov; const ck=y+JSON.stringify(L); if(lovCache[ck]) return lovCache[ck];
+  const e=easter(y);
+  const r=[{name:"Sportlov",mon:isoMonday(y,L.sport)},
+    {name:"Påsklov",mon: L.pask==="fore"? add(e,-6) : add(e,1)},
+    {name:"Höstlov",mon:isoMonday(y,44)}];
+  return lovCache[ck]=r;
+}
+function lovFor(sat){ // weekend tile -> lov name or null
+  if(!S.lov) return null;
+  const y=sat.getFullYear(), m=sat.getMonth(), d=sat.getDate();
+  if((m===11&&d>=20)||(m===0&&d<=10)) return "Jullov";
+  if((m===5&&d>=7)||m===6||(m===7&&d<=15)) return "Sommarlov";
+  for(const l of lovWeeks(y)){ // weekend before (Sat = Mon-2) and after (Sat = Mon+5)
+    const t=sat.getTime(); if(t===add(l.mon,-2).getTime()||t===add(l.mon,5).getTime()) return l.name; }
+  return null;
+}
+function lovWeekNo(name,sat){ if(name==="Sportlov") return S.lov.sport;
+  const l=lovWeeks(sat.getFullYear()).find(x=>x.name===name); if(!l) return null;
+  const t=add(l.mon,3); const j4=new Date(t.getFullYear(),0,4); return 1+Math.round(((t-j4)/864e5-3+((j4.getDay()+6)%7))/7); }
+function lovLeft(k){ const end=eighteen(k); let n=0, last=null;
+  for(let s=satOfWeekend(today()); s<end; s=add(s,7)){ const l=lovFor(s); if(l && l!=="Sommarlov" && l!==last) n++; last=l; } return n; }
+
 function weekendsLeft(k){ const end=eighteen(k); let n=0; for(let s=satOfWeekend(today()); s<end; s=add(s,7)) n++; return n; }
 function summersLeft(k){ const t=today(), end=eighteen(k); let n=0;
   for(let y=t.getFullYear(); y<end.getFullYear()+1; y++){ const mid=new Date(y,6,15); if(mid>=t && mid<end) n++; } return n; }
@@ -208,7 +249,7 @@ function render(){
     <div class="sub">${sub}${protLeft?` · ${protLeft} ${protLeft===1?"skyddad":"skyddade"}`:""}${S.showPast?` · ${pastCount()} har redan gått`:""}</div>
     <div class="kidrows">${S.kids.map(k=>`<div class="kr"><span class="dot" style="background:${k.color}"></span>
       <span class="n">${esc(k.name)} <span class="v">${ageOn(k,today())} år</span></span>
-      <span class="v">${weekendsLeft(k)} helger · ${summersLeft(k)} ${summersLeft(k)===1?"sommar":"somrar"}</span></div>`).join("")}</div></section>`;
+      <span class="v">${weekendsLeft(k)} helger · ${summersLeft(k)} ${summersLeft(k)===1?"sommar":"somrar"}${S.lov?` · ${lovLeft(k)} lov`:""}</span></div>`).join("")}</div></section>`;
 
   if(S.kids.length>1) h+=`<div class="tabs">${[{id:"all",name:"Alla"},...S.kids].map(k=>`<button class="tab ${S.view===k.id?"on":""}" data-view="${k.id}">${esc(k.name)}</button>`).join("")}</div>`;
 
@@ -216,8 +257,9 @@ function render(){
   h+=`<button class="now" data-w="${key(now)}"><div class="t"><div class="l">Den här helgen · ${range(now)}</div>
     <div class="p">${nw.plan?esc(nw.plan):(nw.prot?"Skyddad – ingen plan än":"Ingen plan än")}</div></div><div class="ch">›</div></button>`;
 
-  h+=`<div class="legend"><span><i></i>helg</span><span><i class="s"></i>sommar</span><span><i class="l"></i>planerad</span><span><i class="p"></i>skyddad</span><span><i class="x"></i>har varit</span></div>`;
+  h+=`<div class="legend"><span><i></i>helg</span><span><i class="s"></i>${S.lov?"sommarlov":"sommar"}</span>${S.lov?`<span><i class="v"></i>lov</span>`:""}<span><i class="l"></i>planerad</span><span><i class="p"></i>skyddad</span><span><i class="x"></i>har varit</span></div>`;
 
+  if(!S.lov && !S.lovAsked) h+=`<button class="nudge" id="lovnudge"><span style="flex:1">Visa skolloven i rutnätet<small>Välj län så markeras sportlov, påsklov, höstlov och jullov.</small></span><span>›</span></button>`;
   // grid, grouped by year
   const start=viewPastStart(), end=viewEnd();
   const years={};
@@ -229,7 +271,7 @@ function render(){
       const k=key(s), w=S.weeks[k]||{}, past=s<now;
       const cls=["w"];
       if(past){ cls.push("past"); if(w.note||w.photo) cls.push("has"); }
-      else if(w.prot) cls.push("prot"); else if(w.plan) cls.push("plan"); else if(isSummer(s)) cls.push("summer");
+      else if(w.prot) cls.push("prot"); else if(w.plan) cls.push("plan"); else { const lv=lovFor(s); if(lv==='Sommarlov'||(!S.lov&&isSummer(s))) cls.push("summer"); else if(lv) cls.push("lov"); }
       if(s.getTime()===now.getTime()) cls.push("cur");
       if(S.view==="all" && ks.length>1 && ks.some(kk=>eighteen(kk)<=s)) cls.push("part");
       let style="", inner="";
@@ -248,6 +290,7 @@ function render(){
   app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>openWeek(b.dataset.w));
   document.getElementById("settings").onclick=openSettings;
   document.getElementById("share").onclick=share;
+  const nb=document.getElementById("lovnudge"); if(nb) nb.onclick=()=>{ S.lovAsked=true; save(); openSettings("lov"); };
 }
 
 /* ---------- onboarding ---------- */
@@ -298,6 +341,7 @@ async function openWeek(k){
     <div class="shh"><div><h2>${range(sat)} ${sat.getFullYear()}</h2><div class="meta">${label}${ages?` · ${ages}`:""}</div></div>
       <button class="ibtn" id="x" aria-label="Stäng">✕</button></div>
     ${bds.map(b=>`<div class="bdnote">${b}</div>`).join("")}
+    ${lovNote(sat)}
     ${past? `
       <div><div class="lbl">Bild</div><div id="ph"></div>
         <div class="row" style="margin-top:8px"><label class="btn" style="display:flex;align-items:center;justify-content:center">${w.photo?"Byt bild":"Lägg till bild"}<input type="file" accept="image/*" id="file" hidden></label>
@@ -338,11 +382,24 @@ async function openWeek(k){
   }
 }
 
-function openSettings(){
+function lovNote(sat){ const l=lovFor(sat); if(!l) return "";
+  if(l==="Jullov"||l==="Sommarlov") return `<div class="lovnote">${l==="Jullov"?"❄️":"☀️"} ${l}</div>`;
+  const before=lovWeeks(sat.getFullYear()).some(x=>x.name===l && add(x.mon,-2).getTime()===sat.getTime());
+  const wk=lovWeekNo(l,sat);
+  return `<div class="lovnote">🎒 ${before?"Första":"Sista"} helgen på ${l.toLowerCase()}${wk?` (v. ${wk})`:""}</div>`; }
+
+function openSettings(focus){
   const {el,close}=sheet(`
     <div class="shh"><h2>Inställningar</h2><button class="ibtn" id="x">✕</button></div>
     <div><div class="lbl">Barnen</div><div id="ke" style="display:flex;flex-direction:column;gap:10px"></div>
       <button class="btn" id="addk" style="width:100%;margin-top:10px">+ Lägg till barn</button></div>
+    <div id="lovsec"><div class="lbl">Skollov</div>
+      <select id="lan"><option value="">Visa inte skollov</option>${LAN.map(([n,w])=>`<option value="${n}" ${S.lov&&S.lov.lan===n?"selected":""}>${n}s län</option>`).join("")}</select>
+      <div id="lovopts" ${S.lov?"":"hidden"} style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+        <div><div class="hint" style="margin-bottom:6px">Sportlov</div><div class="chips">${[7,8,9,10].map(w=>`<button class="chipk ${S.lov&&S.lov.sport===w?"on":""}" data-sport="${w}">Vecka ${w}</button>`).join("")}</div></div>
+        <div><div class="hint" style="margin-bottom:6px">Påsklov</div><div class="chips">${[["efter","Veckan efter påsk"],["fore","Veckan före påsk"]].map(([v,t])=>`<button class="chipk ${S.lov&&S.lov.pask===v?"on":""}" data-pask="${v}">${t}</button>`).join("")}</div></div>
+      </div>
+      <div class="hint" style="margin-top:8px">Det är kommunen som bestämmer loven. Länet ger rätt sportlovsvecka för de flesta, men kolla din kommuns läsårstider och ändra veckan om den skiljer sig. Kommande år räknas fram, de är inte beslutade än.</div></div>
     <button class="toggle ${S.showPast?"on":""}" id="past"><span class="tt">Visa åren som gått<small>Rutnätet börjar vid födseln i stället för idag.</small></span><span class="sw"></span></button>
     <div><div class="lbl">Säkerhetskopia</div>
       <div class="hint" style="margin-bottom:8px">Planer och anteckningar sparas bara i den här webbläsaren. Bilder ingår inte i kopian.</div>
@@ -365,6 +422,13 @@ function openSettings(){
   paint();
   el.querySelector("#addk").onclick=()=>{ if(S.kids.length>=4) return;
     const y=today().getFullYear()-5; S.kids.push({id:"k"+Date.now().toString(36),name:"Barn "+(S.kids.length+1),birth:`${y}-01-01`,color:COLORS[S.kids.length%4]}); save(); paint(); };
+  const lan=el.querySelector("#lan"), lo=el.querySelector("#lovopts");
+  const paintLov=()=>{ lo.hidden=!S.lov; el.querySelectorAll("[data-sport]").forEach(b=>b.classList.toggle("on",!!S.lov&&S.lov.sport===+b.dataset.sport));
+    el.querySelectorAll("[data-pask]").forEach(b=>b.classList.toggle("on",!!S.lov&&S.lov.pask===b.dataset.pask)); };
+  lan.onchange=()=>{ const f=LAN.find(x=>x[0]===lan.value); S.lov=f?{lan:f[0],sport:f[1],pask:(S.lov&&S.lov.pask)||"efter"}:null; S.lovAsked=true; save(); paintLov(); };
+  el.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{ if(!S.lov) return; S.lov.sport=+b.dataset.sport; save(); paintLov(); });
+  el.querySelectorAll("[data-pask]").forEach(b=>b.onclick=()=>{ if(!S.lov) return; S.lov.pask=b.dataset.pask; save(); paintLov(); });
+  if(focus==="lov") setTimeout(()=>el.querySelector("#lovsec").scrollIntoView({block:"start"}),50);
   el.querySelector("#past").onclick=e=>{ S.showPast=!S.showPast; save(); e.currentTarget.classList.toggle("on",S.showPast); };
   el.querySelector("#exp").onclick=()=>{ const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`4000-helger-${key(today())}.json`; a.click(); };
@@ -397,8 +461,9 @@ async function share(){
   for(let s=now; s<end; s=add(s,7), i++){
     const w=S.weeks[key(s)]||{}; const x=x0+(i%cols)*(cell+gap), y=y0+Math.floor(i/cols)*(cell+gap);
     if(y+cell>H-110) break;
-    g.fillStyle = w.prot? "#1d6f5c" : w.plan? "#d9efe8" : isSummer(s)? "#fdf0c8" : "#ffffff";
-    g.strokeStyle = w.prot||w.plan? "#1d6f5c" : isSummer(s)? "#ecd99a" : "#ddd6ca"; g.lineWidth=3;
+    const lv=lovFor(s), su=lv==="Sommarlov"||(!S.lov&&isSummer(s)), lo=lv&&!su;
+    g.fillStyle = w.prot? "#1d6f5c" : w.plan? "#d9efe8" : su? "#fdf0c8" : lo? "#dcebfb" : "#ffffff";
+    g.strokeStyle = w.prot||w.plan? "#1d6f5c" : su? "#ecd99a" : lo? "#8fb6e6" : "#ddd6ca"; g.lineWidth=3;
     roundRect(g,x,y,cell,cell,7); g.fill(); g.stroke();
   }
   g.fillStyle="#5a6072"; g.font=`800 36px ${F}`; g.fillText("4000 helger · varje ruta är en helg",80,H-60);
