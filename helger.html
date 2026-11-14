@@ -116,6 +116,24 @@
   .lovnote{background:var(--lov);border:2px solid var(--lovb);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800}
   .nudge{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:2px dashed var(--lovb);border-radius:18px;padding:12px 14px;text-align:left;font-size:15px;font-weight:800}
   .nudge small{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+  .ideabtn{width:100%;height:46px;border:2px dashed var(--accent);border-radius:14px;background:#fff;font-size:15px;font-weight:900;color:var(--accent)}
+  .ideas{display:flex;flex-direction:column;gap:8px}
+  .icard{background:#fff;border:2px solid var(--key);border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
+  .icard b{font-size:16px;font-weight:900}
+  .icard p{margin:0;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.4}
+  .icard .tg{font-size:12px;font-weight:800;color:var(--accent)}
+  .icard .ia{display:flex;gap:8px;margin-top:2px}
+  .icard .ia button{height:38px;border:0;border-radius:12px;font-size:14px;font-weight:900;padding:0 12px}
+  .icard .use{background:var(--accent);color:#fff;flex:1}
+  .icard .sv{background:var(--key)}
+  .icard .sv.on{background:var(--ink);color:#fff}
+  .fchips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchips button{height:32px;padding:0 11px;border-radius:16px;border:2px solid var(--key);background:#fff;font-size:13px;font-weight:800}
+  .fchips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .litem{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--key);border-radius:14px;padding:10px 10px 10px 14px}
+  .litem .lt{flex:1;font-size:15px;font-weight:800}
+  .litem .lt small{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-top:2px}
+  .litem .x{width:34px;height:34px;border:0;border-radius:10px;background:var(--key);font-weight:900;flex:none}
   .bdnote{background:#fff;border:2px solid var(--key);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800}
 
   /* onboarding */
@@ -130,7 +148,7 @@
 /* ---------- state ---------- */
 const KEY="helger-v1";
 const COLORS=["#e0603f","#3a6fd8","#9a5cc6","#c98a0c"];
-const DEF={kids:[],weeks:{},view:"all",showPast:false,since:null,lov:null,lovAsked:false};
+const DEF={kids:[],weeks:{},view:"all",showPast:false,since:null,lov:null,lovAsked:false,list:[],local:true};
 let S;
 try{ S=Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ S=structuredClone(DEF); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -216,6 +234,141 @@ function birthdayInWeek(k,sat){ // Mon..Sun around this weekend
   for(const y of [mon.getFullYear(),sun.getFullYear()]){ const bd=new Date(y,b.getMonth(),b.getDate()); if(bd>=mon&&bd<=sun) return y-b.getFullYear(); }
   return null; }
 
+/* ---------- idébank ----------
+   [id, titel, kort text, månader ("" = alla, "6-8", "12-2"), minålder, maxålder, flaggor]
+   flaggor: u ute · i inne · g gratis · l Roslagen · L kräver lov/flera dagar · h hemma · 1 bra en-och-en · d heldag */
+const IDEAS=[
+// --- Roslagen ---
+["arholma","Båten till Arholma","Norra båtlinjen från Norrtälje hamn, eller passbåt från Simpnäs. Bad från klipporna och kustartillerimuseet på Arholma Nord.","6-8",5,18,"uld"],
+["arholma-natt","Övernatta på Arholma","Tält eller vandrarhem på öns norra udde. Sista ön innan Ålands hav.","6-8",8,18,"ulL1"],
+["lido","Lidö med passbåt","Parkera vid Räfsnäs brygga och ta passbåten över. Herrgård, hagar och bad.","5-9",4,18,"uld"],
+["fejan","Fejan från Kapellskär","Kort båttur ut till Fejan. Ta med matsäck och gå runt ön.","6-8",4,18,"ul"],
+["eckero","Dagstur till Åland från Grisslehamn","Eckerölinjen över Ålands hav, några timmar på Eckerö och samma båt hem.","",5,18,"ld"],
+["mariehamn","Mariehamn från Kapellskär","Färjan till Mariehamn. Sjöfartsmuseet och fyrskeppet Pommern, sen hem.","",7,18,"ldL"],
+["sandviken","Väddö Havsbad","Sandstranden vid Sandviken på Väddös utsida. Hela dagen, glass, en bok.","6-8",3,18,"uld"],
+["grisslehamn","Gamla Grisslehamn på cykel","Cykla runt hamnen, bryggorna och Rönnskärs udde. Fiskrökt till lunch.","5-9",7,18,"ul"],
+["roslagsleden11","Roslagsleden: Sandviken–Grisslehamn","Ledens sista etapp, 21 km, med målgång vid havet. Ta bussen tillbaka.","5-10",12,18,"uld1"],
+["singo","Singö runt på cykel","26 km runt Singö och Fogdö. Packa fika och stanna där det är fint.","5-9",10,18,"uld"],
+["simpnas","Sjöfartsmuseet i Simpnäs","Björkö-Arholma sjöfartsmuseum om seglartiden, och utsikt mot Arholma.","6-8",6,14,"ul"],
+["pythagoras","Pythagoras industrimuseum","Hela fabriken står kvar på Södra bergen i Norrtälje. Maskiner som går igång.","",6,14,"il"],
+["roslagsmuseet","Roslagsmuseet","Roslagens historia i Norrtälje. Kombinera med fika vid ån.","",6,14,"il"],
+["badhuset","Norrtälje badhus","Rutschkanor och hopptorn. Tävla om vem som vågar högst.","",4,16,"il"],
+["halsans","Hälsans stig längs ån","4 km platt runt Norrtälje stad. Bra med cykel eller sparkcykel.","",4,12,"ulg"],
+["vigelsjo","Vigelsjö naturreservat","Stigar och fågeltorn alldeles intill stan. Ta med kikare.","",4,14,"ulg"],
+["pulka-norrtalje","Pulka i Nyponbacken","Upplyst backe i Fågelsången, grillplats bredvid. Korv efteråt.","12-3",3,12,"ulg"],
+["skatepark","Norrtälje skatepark","Betongpark i centrum, öppen dygnet runt. Lär dig något nytt på brädan eller sparkcykeln.","4-10",7,17,"ulg1"],
+["footgolf","Footgolf i Norrtälje","18 hål där man sparkar bollen i hål. Föräldrar förlorar.","5-9",6,18,"ul"],
+["kajak-graddo","Hyr kajak på Gräddö eller Väddö","Halvdag i lugnt vatten. Med äldre barn: en egen kajak var.","6-8",9,18,"ul1"],
+["konsthall","Norrtälje konsthall","Kolla programmet, det brukar finnas aktiviteter för barn.","",6,16,"ilg"],
+["radmanso-promenad","Kapellskär till fots","Gå ut på klipporna och titta på färjorna som kommer in.","",4,18,"ulg"],
+["isfiske","Pimpla på isen","När isen håller: borr, pimpel och termos. Kolla isen ordentligt först.","1-3",7,18,"ulg1"],
+["lommaren","Bad i Lommaren","Lommarbadet i Norrtälje. Sjöbad när havet är för kallt.","6-8",4,16,"ulg"],
+// --- ute ---
+["talt","Första natten i tält","I trädgården eller närmaste skog. Det räknas även om ni går in kl 2.","5-9",4,12,"uhg"],
+["vindskydd","Sova i vindskydd","Hitta ett vindskydd, elda, sov i sovsäck. Packlistan är halva äventyret.","5-9",7,18,"ug1"],
+["fjallvandring","Fjällvandring","Några dagar med packning. Börja kort, Jämtland eller Grövelsjön.","7-8",10,18,"uL1d"],
+["cykelsemester","Cykelsemester","Packa cyklarna och bo på nytt ställe varje natt.","6-8",10,18,"uL"],
+["kanotluffa","Kanotluffa","Paddla mellan tältplatser i några dagar, till exempel i Glaskogen.","6-8",9,18,"uL"],
+["blabar","Blåbärsplock och blåbärspaj","En hink var, pajen på kvällen.","7-8",3,14,"ugh"],
+["svamp","Svampskogen","Kantareller om ni har tur, karljohan om ni har mer tur. Lär er tre säkra sorter.","8-10",5,18,"ug1"],
+["fiska","Fiska från bryggan","Mask, flöte och tålamod. Rensa och stek det ni får.","5-9",4,14,"ug1"],
+["krabba","Krabbfiske","Snöre, en musselbit och en hink. Släpp tillbaka allihop.","6-8",3,10,"ug"],
+["skridsko-natur","Långfärdsskridsko","Plogad bana på sjön eller vik. Kolla israpporter och ha isdubbar.","1-3",9,18,"u1"],
+["skridsko","Skridsko på isbanan","Klubbor och en puck, eller bara åka runt runt.","12-2",4,14,"ug"],
+["slalom","Slalomdag","Närmaste backe, hela dagen till liftarna stänger.","1-3",5,18,"ud"],
+["fjallen-sportlov","Fjällen på sportlovet","Slalom, längd eller bara pulka med utsikt. Boka tidigt.","2-3",4,18,"uL"],
+["langdskidor","Längdskidor","Spåra själva eller hitta ett elljusspår. Varm choklad efteråt.","1-3",6,18,"u"],
+["snogubbe","Bygg en snöborg","Stor nog att sitta i. Ta kort och jämför nästa vinter.","12-3",3,11,"uhg"],
+["eldning","Grilla korv i skogen","Tändstickor, inte tändvätska. Barnen gör elden.","",4,14,"ug"],
+["stjarnor","Stjärnkväll","Mörk plats, filt, en stjärnkarta i mobilen. Leta efter Karlavagnen och ISS.","9-3",6,18,"ug1"],
+["norrsken","Jaga norrsken","Kolla prognosen, kör ut där det är mörkt. Kanske inget, men det är en historia ändå.","9-3",8,18,"u1"],
+["geocaching","Geocaching","Appen visar vart skatterna är gömda. Hitta fem.","4-10",7,14,"ug"],
+["orientering","Orientering med karta","Ett motionsorienteringsspår eller egna kontroller i skogen.","4-10",8,16,"ug"],
+["klattring","Klättring","Inomhushall först, sen en klippa med instruktör.","",7,18,"i1"],
+["paddla-sup","Testa SUP","Hyr brädor en lugn morgon.","6-8",8,18,"u"],
+["segla","Lär er segla","En kurs eller en dag med någon som kan. Optimist eller jolle.","6-8",8,16,"u1"],
+["fagel","Fågelskådning","Kikare och en fågelbok. Vem ser flest arter?","4-6",6,14,"ug1"],
+["ravel","Plocka ved och bygg en koja","Riktig koja i skogen med tak.","4-10",5,11,"ug"],
+["cykla-nytt","Cykla till ett nytt ställe","Välj en punkt på kartan 10 km bort och cykla dit.","4-10",8,16,"ug1"],
+["sola-bryggan","Sista badet","Sista doppet för säsongen. Kallt, kort, ett foto.","9-10",4,18,"ug"],
+["forsta-badet","Första badet","Första doppet för säsongen, oavsett temperatur.","5-6",4,18,"ug"],
+["mopedlektion","Övningsköra","Tom parkering och lugnt tempo. Byt plats efteråt för en milkshake.","",16,18,"u1"],
+// --- inne / hemma ---
+["pannkaka","Pannkaksfrukost","Barnen lagar, ni diskar.","",4,14,"ihg"],
+["bak","Baka bröd","Surdeg eller frallor. Lukten i huset räcker.","",5,16,"ihg1"],
+["laga","Barnen lagar middag","De väljer meny, handlar och lagar. Du är diskmaskin.","",9,18,"ih1"],
+["filmmaraton","Filmmaraton","En trilogi i ett svep. Popcorn i paus.","10-4",8,18,"ih"],
+["sallskap","Spelkväll","Ett nytt brädspel och en turnering med pris.","",6,18,"ihg"],
+["pussel","1000-bitarspussel","Står framme hela helgen.","10-3",8,18,"ihg"],
+["lego","Stort bygge","Lego, Minecraft eller kartong. Något som tar hela dagen.","",5,13,"ihg"],
+["bokhandel","Bokhandel och fika","Var och en väljer en bok. Läs på café.","",6,18,"i1"],
+["bibliotek","Biblioteket","Låna högar. Läs högt på kvällen.","",4,12,"ig"],
+["museum","Ett museum i Stockholm","Tekniska, Naturhistoriska eller Vasamuseet. Ett per helg, inte tre.","",5,16,"id"],
+["planetarium","Cosmonova","Planetariefilm på Naturhistoriska.","",6,16,"i"],
+["bowling","Bowling","Med rännor för de små, utan för tonåringar.","",5,18,"i"],
+["laser","Laserdome eller trampolinpark","Ös ut energi en regnig dag.","",7,16,"i"],
+["teater","Teater eller musikal","Barnteater eller en riktig musikal på stan.","",5,18,"i1"],
+["konsert","Första konserten","En artist de gillar, inte du.","",10,18,"i1"],
+["sport","Se en match live","Hockey, fotboll eller handboll. Halsduk och korv.","",6,18,"u1"],
+["rsk","Se RSK spela","Heja på laget, ta med termos.","4-10",6,18,"ulg"],
+["fotoalbum","Gör ett fotoalbum","Välj bilder från året och gör en bok tillsammans.","11-1",8,18,"ih"],
+["film-gora","Gör en egen film","Mobil, manus på en lapp, premiär på kvällen.","",8,16,"ihg"],
+["pyssel","Pepparkaksbak","Hus eller figurer. Tävla om fulaste.","11-12",3,18,"ihg"],
+["lucia","Gör lussekatter","Saffran, russin, 40 stycken.","12-12",3,18,"ihg"],
+["pask","Påskägg och påskris","Måla ägg, gömma godis.","3-4",3,11,"ihg"],
+["midsommar","Midsommarstång","Plocka blommor, kläd stången, dansa små grodorna en gång.","6-6",3,12,"ug"],
+["kraftskiva","Kräftskiva","Hattar, visor och kräftor.","8-9",6,18,"uh"],
+["halloween","Halloween","Gröp ur pumpor, klä ut er, gå runt.","10-11",4,12,"hg"],
+["allhelgona","Ljus på kyrkogården","Tänd ljus, prata om de som inte är kvar.","10-11",6,18,"ug"],
+["trad","Plantera något","Ett träd, en pallkrage, ett jordgubbsland. Följ det i flera år.","4-6",4,18,"uhg"],
+["odla","Så frön inomhus","Tomater eller chili i fönstret, ut i juni.","2-4",4,14,"ihg"],
+["fixa","Fixa något tillsammans","Laga cykeln, byt däck, måla något. Visa hur man gör.","",9,18,"h1"],
+["rensa","Sälj saker på loppis","Rensa rummet, sälj på loppis, de får behålla pengarna.","4-9",8,16,"u"],
+["tradition","Hitta på en tradition","Något bara ni gör, samma helg varje år.","",4,18,"g1"],
+["frukost-ute","Frukost ute","Termos och mackor på en klippa, före alla andra.","5-9",4,18,"ug1"],
+// --- resor / lov ---
+["stockholm-natt","En natt på hotell i stan","Hotell, middag ute, frukostbuffé. Kort men stort.","",6,18,"L1"],
+["tag","Tågresa","Ta tåget någonstans ni aldrig varit, bara för resan.","",6,18,"d1"],
+["goteborg","Liseberg","Tåget till Göteborg, åkband, sova över.","4-10",6,16,"L"],
+["grona-lund","Gröna Lund","Åkband, mod och sockervadd.","5-9",6,16,"d"],
+["skansen","Skansen","Djuren, kanske Allsång om det är sommar.","",3,12,"ud"],
+["kolmarden","Kolmården","Djurpark och delfiner. Övernatta i närheten.","5-9",4,14,"L"],
+["gotland","Gotland","Färjan till Visby, cykla, bada, ringmuren.","6-8",6,18,"uL"],
+["kust-stuga","Hyr en stuga","Byt miljö en helg. Inga skärmar, bara ni.","",4,18,"L"],
+["foraldra-resa","Resa med bara ett av barnen","En förälder, ett barn, en resa. Barnet väljer mål.","",9,18,"L1"],
+["interrail","Interrail","Planera rutten tillsammans ett år innan.","6-8",16,18,"L1"],
+["skolarbete","Studiebesök på ditt jobb","Visa vad du gör hela dagarna.","",8,16,"i1"],
+["korkort","Ta körkortet för båt","Förarintyg tillsammans, sen ut och kör.","4-9",14,18,"1"]
+];
+function ideaFlags(i){ return i[6]; }
+function monthOk(spec,m){ if(!spec) return true; const [a,b]=spec.split("-").map(Number); m++; return a<=b? (m>=a&&m<=b) : (m>=a||m<=b); }
+function suggestIdeas(sat,kidIds,f,seen){
+  const kids=(kidIds&&kidIds.length? S.kids.filter(k=>kidIds.includes(k.id)) : S.kids).filter(k=>eighteen(k)>sat && parse(k.birth)<=sat);
+  const ages=kids.map(k=>ageOn(k,sat)); const lo=Math.min(...ages), hi=Math.max(...ages);
+  const lov=!!lovFor(sat) || isSummer(sat), solo=kids.length===1 && S.kids.length>1;
+  const used=new Set(Object.values(S.weeks).map(w=>w.idea).filter(Boolean));
+  let c=IDEAS.filter(i=>{ const fl=i[6];
+    if(!monthOk(i[3],sat.getMonth())) return false;
+    if(ages.length && (lo<i[4]-1 || hi>i[5]+1)) return false;
+    if(fl.includes("L") && !lov) return false;
+    if(fl.includes("l") && S.local===false) return false;
+    if(f.lokalt && !fl.includes("l")) return false;
+    if(f.gratis && !fl.includes("g")) return false;
+    if(f.inne && !fl.includes("i")) return false;
+    if(f.hemma && !fl.includes("h")) return false;
+    return !seen.has(i[0]); });
+  const score=i=>{ const fl=i[6]; let s=Math.random();
+    if(fl.includes("l")) s+=.2; if(solo&&fl.includes("1")) s+=.4; if(lov&&fl.includes("L")) s+=.3; if(i[3]) s+=.25; if(used.has(i[0])) s-=.6; return s; };
+  return c.map(i=>[score(i),i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+}
+function ideaTags(i){ const fl=i[6], t=[];
+  if(fl.includes("l")) t.push("📍 Roslagen");
+  t.push(fl.includes("h")?"Hemma":fl.includes("i")?"Inne":fl.includes("u")?"Ute":"");
+  if(fl.includes("L")) t.push("Flera dagar"); else if(fl.includes("d")) t.push("Heldag");
+  if(fl.includes("g")) t.push("Gratis");
+  if(fl.includes("1")) t.push("Bra en-och-en");
+  return t.filter(Boolean).join(" · "); }
+
 /* ---------- view helpers ---------- */
 function viewKids(){ return S.view==="all"? S.kids : S.kids.filter(k=>k.id===S.view); }
 function viewEnd(){ return new Date(Math.max(...viewKids().map(k=>eighteen(k).getTime()))); }
@@ -242,6 +395,7 @@ function render(){
   const protLeft = Object.entries(S.weeks).filter(([k,v])=>v.prot && parse(k)>=now && parse(k)<viewEnd()).length;
 
   let h=`<header><h1>4000 <span>helger</span></h1><div class="hright">
+    <button class="ibtn" id="listbtn" aria-label="Någon gång-listan">☆${S.list.length?`<small style="font-size:12px;margin-left:3px">${S.list.length}</small>`:""}</button>
     <button class="ibtn" id="share" aria-label="Dela">⇪</button>
     <button class="ibtn" id="settings" aria-label="Inställningar">⚙︎</button></div></header>`;
 
@@ -290,6 +444,7 @@ function render(){
   app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>openWeek(b.dataset.w));
   document.getElementById("settings").onclick=openSettings;
   document.getElementById("share").onclick=share;
+  document.getElementById("listbtn").onclick=openList;
   const nb=document.getElementById("lovnudge"); if(nb) nb.onclick=()=>{ S.lovAsked=true; save(); openSettings("lov"); };
 }
 
@@ -350,12 +505,16 @@ async function openWeek(k){
     ` : `
       <button class="toggle ${w.prot?"on":""}" id="prot"><span class="tt">Skydda helgen<small>Inget annat får ta den här helgen.</small></span><span class="sw"></span></button>
       <div><div class="lbl">Plan</div><textarea id="plan" placeholder="T.ex. bada i Norrtälje, pannkakor och film">${esc(w.plan)}</textarea></div>
+      ${S.list.length?`<div><div class="lbl">Från er lista</div><div class="chips">${S.list.map(it=>`<button class="chipk" data-li="${it.id}">☆ ${esc(it.t)}</button>`).join("")}</div></div>`:""}
+      <div id="ideabox"><button class="ideabtn" id="ideabtn">💡 Behöver du en idé?</button></div>
       ${S.kids.length>1?`<div><div class="lbl">Med vem?</div><div class="chips">${S.kids.filter(kk=>eighteen(kk)>sat).map(kk=>`<button class="chipk ${w.kids.includes(kk.id)?"on":""}" data-k="${kk.id}"><span class="dot" style="background:${kk.color}"></span>${esc(kk.name)}</button>`).join("")}</div></div>`:""}
     `}
     <button class="btn pri" id="done">Klar</button>`);
   const commit=()=>{
     if(past){ w.note=el.querySelector("#note").value.trim(); }
-    else { w.plan=el.querySelector("#plan").value.trim(); }
+    else { w.plan=el.querySelector("#plan").value.trim();
+      if(w.idea){ const i=IDEAS.find(x=>x[0]===w.idea); if(!i||!w.plan.includes(i[1])) delete w.idea; }
+      if(w.listId){ const it=S.list.find(x=>x.id===w.listId); if(!it||!w.plan.includes(it.t)) delete w.listId; } }
     const empty=!w.prot&&!w.plan&&!w.note&&!w.photo&&!w.kids.length;
     if(empty) delete S.weeks[k]; else S.weeks[k]=w; save();
   };
@@ -364,6 +523,30 @@ async function openWeek(k){
   el.parentElement.addEventListener("click",e=>{ if(e.target===el.parentElement) commit(); },{capture:true});
   if(!past){
     el.querySelector("#prot").onclick=e=>{ w.prot=!w.prot; e.currentTarget.classList.toggle("on",w.prot); };
+    const planEl=el.querySelector("#plan");
+    const putPlan=(t,extra)=>{ const v=planEl.value.trim(); planEl.value = v? (v.includes(t)? v : v+"\n"+t) : t; Object.assign(w,extra); };
+    el.querySelectorAll("[data-li]").forEach(b=>b.onclick=()=>{ const it=S.list.find(x=>x.id===b.dataset.li); if(!it) return;
+      putPlan(it.t,{listId:it.id}); b.classList.add("on"); });
+    const F={lokalt:false,gratis:false,inne:false,hemma:false}; const seen=new Set();
+    const box=el.querySelector("#ideabox");
+    const paintIdeas=()=>{ let list=suggestIdeas(sat,w.kids,F,seen);
+      if(!list.length){ seen.clear(); list=suggestIdeas(sat,w.kids,F,seen); }
+      list.forEach(i=>seen.add(i[0]));
+      const inList=id=>S.list.some(x=>x.src===id);
+      box.innerHTML=`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center">Idéer för den här helgen<button class="chipk" id="more" style="height:32px;font-size:13px">↻ Fler</button></div>
+        <div class="fchips" style="margin-bottom:8px">${[["lokalt","📍 Lokalt"],["gratis","Gratis"],["inne","Inne"],["hemma","Hemma"]].filter(([k])=>k!=="lokalt"||S.local!==false).map(([k,t])=>`<button data-f="${k}" class="${F[k]?"on":""}">${t}</button>`).join("")}</div>
+        <div class="ideas">${list.length? list.map(i=>`<div class="icard"><b>${esc(i[1])}</b><p>${esc(i[2])}</p><span class="tg">${ideaTags(i)}</span>
+          <div class="ia"><button class="use" data-use="${i[0]}">Lägg in</button><button class="sv ${inList(i[0])?"on":""}" data-sv="${i[0]}">${inList(i[0])?"☆ Sparad":"☆ Spara"}</button></div></div>`).join("")
+          : `<div class="hint">Inga idéer matchar filtren. Testa att ta bort ett.</div>`}</div>`;
+      box.querySelector("#more").onclick=paintIdeas;
+      box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ F[b.dataset.f]=!F[b.dataset.f]; seen.clear(); paintIdeas(); });
+      box.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{ const i=IDEAS.find(x=>x[0]===b.dataset.use);
+        putPlan(i[1],{idea:i[0]}); b.textContent="✓ Inlagd"; });
+      box.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{ const i=IDEAS.find(x=>x[0]===b.dataset.sv);
+        if(inList(i[0])) S.list=S.list.filter(x=>x.src!==i[0]); else S.list.push({id:"l"+Date.now().toString(36),t:i[1],src:i[0]});
+        save(); b.classList.toggle("on",inList(i[0])); b.textContent=inList(i[0])?"☆ Sparad":"☆ Spara"; });
+    };
+    el.querySelector("#ideabtn").onclick=paintIdeas;
     el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const id=b.dataset.k;
       w.kids=w.kids.includes(id)? w.kids.filter(x=>x!==id) : [...w.kids,id]; b.classList.toggle("on"); });
   } else {
@@ -380,6 +563,26 @@ async function openWeek(k){
     const d=el.querySelector("#delph");
     if(d) d.onclick=async()=>{ await pDel(k); if(DB.urls[k]){URL.revokeObjectURL(DB.urls[k]);delete DB.urls[k];} w.photo=false; commit(); close(); openWeek(k); };
   }
+}
+
+function plannedFor(it){ const now=satOfWeekend(today());
+  return Object.entries(S.weeks).filter(([k,v])=>parse(k)>=now && (v.listId===it.id || (it.src&&v.idea===it.src))).map(([k])=>parse(k)).sort((a,b)=>a-b)[0]; }
+function openList(){
+  const {el,close}=sheet(`<div class="shh"><div><h2>Någon gång</h2><div class="meta">Saker ni vill hinna. Välj dem när du planerar en helg.</div></div><button class="ibtn" id="x">✕</button></div>
+    <div class="row"><input type="text" id="nt" placeholder="T.ex. sova i tält på Arholma" style="flex:3"><button class="btn pri" id="add" style="flex:1">Lägg till</button></div>
+    <div id="li" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="hint">Tips: tryck ☆ Spara på en idé i en helg så hamnar den här.</div>
+    <button class="btn pri" id="done">Klar</button>`);
+  const li=el.querySelector("#li");
+  const paint=()=>{ li.innerHTML=S.list.length? S.list.map(it=>{ const p=plannedFor(it);
+      return `<div class="litem"><span class="lt">${esc(it.t)}${p?`<small>Planerad ${range(p)} ${p.getFullYear()}</small>`:""}</span><button class="x" data-del="${it.id}" aria-label="Ta bort">✕</button></div>`; }).join("")
+      : `<div class="empty">Listan är tom än.</div>`;
+    li.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.list=S.list.filter(x=>x.id!==b.dataset.del); save(); paint(); }); };
+  paint();
+  const nt=el.querySelector("#nt");
+  const add=()=>{ const t=nt.value.trim(); if(!t) return; S.list.push({id:"l"+Date.now().toString(36),t}); nt.value=""; save(); paint(); };
+  el.querySelector("#add").onclick=add; nt.onkeydown=e=>{ if(e.key==="Enter") add(); };
+  el.querySelector("#x").onclick=close; el.querySelector("#done").onclick=close;
 }
 
 function lovNote(sat){ const l=lovFor(sat); if(!l) return "";
@@ -400,6 +603,7 @@ function openSettings(focus){
         <div><div class="hint" style="margin-bottom:6px">Påsklov</div><div class="chips">${[["efter","Veckan efter påsk"],["fore","Veckan före påsk"]].map(([v,t])=>`<button class="chipk ${S.lov&&S.lov.pask===v?"on":""}" data-pask="${v}">${t}</button>`).join("")}</div></div>
       </div>
       <div class="hint" style="margin-top:8px">Det är kommunen som bestämmer loven. Länet ger rätt sportlovsvecka för de flesta, men kolla din kommuns läsårstider och ändra veckan om den skiljer sig. Kommande år räknas fram, de är inte beslutade än.</div></div>
+    <button class="toggle ${S.local!==false?"on":""}" id="local"><span class="tt">Lokala idéer från Roslagen<small>Arholma, Väddö, Norrtälje och andra ställen i närheten.</small></span><span class="sw"></span></button>
     <button class="toggle ${S.showPast?"on":""}" id="past"><span class="tt">Visa åren som gått<small>Rutnätet börjar vid födseln i stället för idag.</small></span><span class="sw"></span></button>
     <div><div class="lbl">Säkerhetskopia</div>
       <div class="hint" style="margin-bottom:8px">Planer och anteckningar sparas bara i den här webbläsaren. Bilder ingår inte i kopian.</div>
@@ -429,6 +633,7 @@ function openSettings(focus){
   el.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{ if(!S.lov) return; S.lov.sport=+b.dataset.sport; save(); paintLov(); });
   el.querySelectorAll("[data-pask]").forEach(b=>b.onclick=()=>{ if(!S.lov) return; S.lov.pask=b.dataset.pask; save(); paintLov(); });
   if(focus==="lov") setTimeout(()=>el.querySelector("#lovsec").scrollIntoView({block:"start"}),50);
+  el.querySelector("#local").onclick=e=>{ S.local=S.local===false; save(); e.currentTarget.classList.toggle("on",S.local!==false); };
   el.querySelector("#past").onclick=e=>{ S.showPast=!S.showPast; save(); e.currentTarget.classList.toggle("on",S.showPast); };
   el.querySelector("#exp").onclick=()=>{ const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`4000-helger-${key(today())}.json`; a.click(); };
