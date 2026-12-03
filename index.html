@@ -207,17 +207,58 @@
     .legend{display:none}
     #intro{padding:7px 10px 7px 12px} #intro ol{font-size:14px;line-height:1.35} #intro .it{margin-bottom:2px}
   }
+
+  /* ---------- v7: Dagens Sifferjakt + album ---------- */
+  .sub{display:flex;align-items:center;gap:6px;margin-top:4px}
+  .sub .lvl{margin-top:0}
+  .mtag{font-size:11px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:999px;
+    background:var(--accent);color:#fff;white-space:nowrap;line-height:1.3}
+  .mtag.free{background:var(--key);color:var(--ink2)}
+  .modes{display:flex;flex-direction:column;gap:10px}
+  .mode{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:2px solid var(--key);border-radius:16px;
+    background:#fff;text-align:left;color:var(--ink)}
+  .mode .me{font-size:32px;line-height:1;flex:none}
+  .mode b{display:block;font-size:18px;font-weight:900}
+  .mode small{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin-top:2px}
+  .mode.daily{border-color:var(--accent)}
+  .mode:disabled{opacity:.6;cursor:default;border-color:var(--key)}
+  .stk{font-size:96px;line-height:1.1;text-align:center;animation:stkIn .7s cubic-bezier(.2,.9,.3,1.3) both}
+  @keyframes stkIn{0%{transform:scale(.2) rotate(-25deg);opacity:0}70%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){ .stk{animation:none} }
+  .stkName{font-size:30px;font-weight:900;color:var(--accent);text-align:center;line-height:1.1}
+  .center{text-align:center}
+  .shareBox{white-space:pre;font-size:18px;line-height:1.25;text-align:center;background:#fff;border:2px solid var(--key);border-radius:14px;padding:8px}
+  .calHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .calHead b{font-size:18px;font-weight:900;text-transform:capitalize}
+  .calNav{width:40px;height:40px;border:0;border-radius:12px;background:var(--key);font-size:20px;font-weight:900;color:var(--ink)}
+  .calNav:disabled{opacity:.35}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal .dh{font-size:12px;font-weight:900;color:var(--ink2);text-align:center}
+  .cal .d{position:relative;aspect-ratio:1.2;border-radius:10px;background:#fff;border:2px solid var(--key);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .cal .d .n{position:absolute;top:1px;left:4px;font-size:10px;font-weight:800;color:var(--ink2)}
+  .cal .d.empty{background:none;border:0}
+  .cal .d.future{opacity:.4}
+  .cal .d.today{border-color:var(--accent)}
+  .cal .d.paw{font-size:16px;opacity:.6}
+  .coll{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  .coll span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:19px;border-radius:10px;background:#fff;border:2px solid var(--key)}
+  .coll span.miss{font-size:14px;font-weight:900;color:var(--border);background:none}
+  @media (max-width:385px){ .ibtn{width:34px;height:34px;border-radius:12px} .ibtn svg{width:19px;height:19px} .hright{gap:3px} .chip{padding:0 6px;height:30px} h1{font-size:23px} }
+  .albumCount{font-size:16px;font-weight:900;text-align:center;color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><h1>Siffer<span>jakt</span></h1><label class="lvl">Nivå: <b id="lvlName">Lätt</b><i></i><select id="lvlSel" aria-label="Nivå"><option value="0">Lätt</option><option value="1">Medel</option><option value="2">Svår</option></select></label></div>
+    <div class="brand"><h1>Siffer<span>jakt</span></h1><div class="sub"><span class="mtag" id="modeTag">Dagens</span><label class="lvl">Nivå: <b id="lvlName">Lätt</b><i></i><select id="lvlSel" aria-label="Nivå"><option value="0">Lätt</option><option value="1">Medel</option><option value="2">Svår</option></select></label></div></div>
     <div class="hright">
       <div class="chip" id="solvedChip" title="Lösta uträkningar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="#f5c242" stroke="#b07d00" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
         <span id="solvedN">0</span>
       </div>
+      <button class="ibtn" id="albumBtn" aria-label="Mitt album">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M12 13.2l.9 1.8 2 .3-1.45 1.4.35 2L12 17.8l-1.8.9.35-2L9.1 15.3l2-.3z" fill="currentColor" stroke-width="1"/></svg>
+      </button>
       <button class="ibtn" id="helpBtn" aria-label="Hur spelar man?">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/></svg>
       </button>
@@ -274,6 +315,7 @@
     <p id="helpP">Hitta den hemliga uträkningen. Du har 6 försök. Varje försök måste vara en riktig uträkning.</p>
     <div class="ex" id="exRow"></div>
     <div class="exl" id="exList"></div>
+    <p class="small">Varje dag finns en ny Dagens Sifferjakt. Löser du den får du dagens djur till ditt album. Tryck på ↻ för att spela fritt.</p>
     <p class="small">Uppläsning, Extra stöd och färger för färgblinda hittar du under inställningar.</p>
     <button class="big pri" id="helpClose">Nu kör vi!</button>
   </div>
@@ -388,6 +430,48 @@
     <p class="fb" id="qFb" hidden></p>
     <button class="big pri" id="qDone" hidden>Spela!</button>
     <button class="link" id="qSkip">Inte nu</button>
+  </div>
+</div>
+
+<!-- New game: daily or free play -->
+<div class="ov" id="modeOv">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modeT">
+    <h2 id="modeT">Vad vill du spela?</h2>
+    <div class="modes">
+      <button class="mode daily" id="mDaily"><span class="me">📅</span><span><b>Dagens Sifferjakt</b><small id="mDailySub">Lös den och få dagens djur till albumet.</small></span></button>
+      <button class="mode" id="mFree"><span class="me">🎲</span><span><b>Fri lek</b><small>Så många du vill. Varje lösning ger en stjärna.</small></span></button>
+    </div>
+    <button class="link" id="modeCancel">Tillbaka</button>
+  </div>
+</div>
+
+<!-- Sticker reveal after the daily -->
+<div class="ov" id="stkOv">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stkName">
+    <div class="shead" style="justify-content:center"><div class="kicker" id="stkKick">Dagens djur</div><button class="say" id="stkSay" aria-label="Läs upp"></button></div>
+    <div class="stk" id="stkEmo"></div>
+    <div class="stkName" id="stkName"></div>
+    <p class="center" id="stkTxt"></p>
+    <div class="shareBox" id="shareBox" hidden></div>
+    <div class="btns">
+      <button class="big sec" id="stkShare">Dela</button>
+      <button class="big pri" id="stkDone">Klar</button>
+    </div>
+    <button class="link" id="stkAlbum">Öppna albumet</button>
+  </div>
+</div>
+
+<!-- Album: calendar + collection -->
+<div class="ov" id="albOv">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="albT">
+    <h2 id="albT">Mitt album</h2>
+    <div class="albumCount" id="albCount"></div>
+    <div class="calHead"><button class="calNav" id="calPrev" aria-label="Förra månaden">‹</button><b id="calMonth"></b><button class="calNav" id="calNext" aria-label="Nästa månad">›</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="small">Lös dagens Sifferjakt för att få dagens djur. 🐾 betyder att du försökte.</p>
+    <div class="kicker" style="text-align:left">Djur du har hittat</div>
+    <div class="coll" id="coll"></div>
+    <button class="big pri" id="albDone">Klar</button>
   </div>
 </div>
 
@@ -725,6 +809,38 @@ function updateStats(){
   document.getElementById("vocabTxt").textContent = v.length ? "Matteord hittills: " + v.join(", ") : "";
 }
 
+/* ---------- v7: daily puzzle + sticker album ---------- */
+const ANIMALS = [["🐶","en hund"],["🐱","en katt"],["🐭","en mus"],["🐹","en hamster"],["🐰","en kanin"],["🦊","en räv"],["🐻","en björn"],["🐼","en panda"],
+  ["🐨","en koala"],["🐯","en tiger"],["🦁","ett lejon"],["🐮","en ko"],["🐷","en gris"],["🐸","en groda"],["🐵","en apa"],["🐔","en höna"],
+  ["🐧","en pingvin"],["🦉","en uggla"],["🦆","en anka"],["🐴","en häst"],["🦄","en enhörning"],["🐝","ett bi"],["🐛","en larv"],["🦋","en fjäril"],
+  ["🐌","en snigel"],["🐞","en nyckelpiga"],["🐢","en sköldpadda"],["🐍","en orm"],["🐙","en bläckfisk"],["🦀","en krabba"],["🐠","en fisk"],["🐬","en delfin"],
+  ["🐳","en val"],["🦈","en haj"],["🐊","en krokodil"],["🦒","en giraff"],["🐘","en elefant"],["🦔","en igelkott"],["🐿️","en ekorre"],["🦓","en zebra"]];
+function hash32(str){ let h = 2166136261; for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h>>>13; h = Math.imul(h, 0x5bd1e995); h ^= h>>>15; return h>>>0; }
+function dayNum(s){ const [y,m,d]=s.split("-").map(Number); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(2026,0,1)) / 864e5); }
+/* a fixed shuffled order, so every day brings a new animal until all 40 are found; a missed one comes round again */
+const ANIMAL_ORDER = (()=>{ const a = ANIMALS.map((_,i)=>i); let x = 7; for(let i=a.length-1;i>0;i--){ x = hash32("o"+x+i); const j = x % (i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; })();
+function animalFor(date){ const n = dayNum(date), L = ANIMAL_ORDER.length; return ANIMAL_ORDER[((n % L) + L) % L]; }
+function dailySecret(date, l){ const p = pool(l); return p[hash32("sifferjakt|"+date+"|"+l) % p.length]; }
+
+let mode = "daily";          /* "daily" or "free" */
+let dailyDate = today();
+const daily = loadJSON("sj_daily", {});   /* "YYYY-MM-DD|level" -> {g:[guesses], done, won} */
+const album = loadJSON("sj_album", {});   /* "YYYY-MM-DD" -> {a: animal index, won, lvl, n} */
+function dkey(d, l){ return d+"|"+l; }
+function saveDaily(){
+  const cut = addDays(today(), -14);
+  Object.keys(daily).forEach(k=>{ if(k.slice(0,10) < cut) delete daily[k]; });
+  store.set("sj_daily", JSON.stringify(daily));
+}
+function saveAlbum(){ store.set("sj_album", JSON.stringify(album)); }
+function dailyDone(l){ const r = daily[dkey(today(), l)]; return !!(r && r.done); }
+function foundAnimals(){ return new Set(Object.values(album).filter(e=>e.won).map(e=>e.a)); }
+function showMode(){
+  const t = document.getElementById("modeTag");
+  t.textContent = mode==="daily" ? "Dagens" : "Fri lek";
+  t.classList.toggle("free", mode!=="daily");
+}
+
 /* ---------- game logic ---------- */
 function calc(a,op,b){ return op==="+"?a+b : op==="−"?a-b : a*b; }
 
@@ -762,14 +878,33 @@ function score(g){
 
 function inProgress(){ return !over && (guesses.length>0 || cur.length>0); }
 
-function newGame(){
-  const p = pool(level);
-  secret = p[Math.floor(Math.random()*p.length)];
+function newGame(m){
+  if(m) mode = m;
+  dailyDate = today();
+  if(mode==="daily" && dailyDone(level)) mode = "free";
+  if(mode==="daily"){ secret = dailySecret(dailyDate, level); }
+  else { const p = pool(level); secret = p[Math.floor(Math.random()*p.length)]; }
   guesses = []; cur = ""; over = false; busy = false;
   for(const k in keyState) delete keyState[k];
   msgBeforeFirst = false;
-  msg("Gissa en uträkning!", false, true);
-  buildBoard(); buildKeys(); render(); updateTop();
+  showMode();
+  buildBoard();
+  /* resume today's daily where it was left */
+  const saved = mode==="daily" ? daily[dkey(dailyDate, level)] : null;
+  if(saved && saved.g && saved.g.length){
+    saved.g.forEach(g=>{
+      const res = score(g), row = document.querySelectorAll("#board .row")[guesses.length];
+      [...row.children].forEach((t,i)=>{ t.textContent = g[i]; t.className = "tile flip " + res[i];
+        if(res[i]==="g") t.insertAdjacentHTML("beforeend", ICON_G); if(res[i]==="y") t.insertAdjacentHTML("beforeend", ICON_Y); });
+      const rank={x:0,y:1,g:2};
+      [...g].forEach((c,i)=>{ if(!keyState[c]||rank[res[i]]>rank[keyState[c]]) keyState[c]=res[i]; });
+      guesses.push(g);
+    });
+    msg("Fortsätt med dagens! " + hint(guesses[guesses.length-1], score(guesses[guesses.length-1])), false, true);
+  } else {
+    msg(mode==="daily" ? "Dagens Sifferjakt! Lös den och få dagens djur." : "Gissa en uträkning!", false, true);
+  }
+  buildKeys(); render(); updateTop();
   maybeQuiz();
 }
 
@@ -937,18 +1072,30 @@ function submit(){
   [...cur].forEach((c,i)=>{ if(!keyState[c]||rank[res[i]]>rank[keyState[c]]) keyState[c]=res[i]; });
   guesses.push(cur);
   const g = cur; cur="";
+  const isDaily = mode==="daily", dk = dkey(dailyDate, level);
+  if(isDaily){ daily[dk] = {g:guesses.slice(), done:false, won:false}; saveDaily(); }
   setTimeout(()=>{
     busy = false;
     buildKeys(); updateTop();
     if(g===secret){
       over=true;
       stats.solved++; stats.run++; stats.best=Math.max(stats.best, stats.run); saveStats();
+      let fresh = false;
+      if(isDaily){
+        daily[dk] = {g:guesses.slice(), done:true, won:true}; saveDaily();
+        const prev = album[dailyDate];
+        if(!prev || !prev.won){ album[dailyDate] = {a:animalFor(dailyDate), won:true, lvl:level, n:guesses.length}; saveAlbum(); fresh = true; }
+      }
       msg(["Superbra!","Snyggt räknat!","Du är ett mattegeni!"][Math.floor(Math.random()*3)] + " Tryck på ↻ för ett nytt.");
       confetti(); sfx("win");
-      setTimeout(afterWin, 1400);
+      setTimeout(()=>afterWin(isDaily, fresh), 1400);
     } else if(guesses.length===ROWS){
       over=true; stats.run=0; saveStats(); sfx("lose");
-      msg(`Svaret var ${secret}. Försök igen!`);
+      if(isDaily){
+        daily[dk] = {g:guesses.slice(), done:true, won:false}; saveDaily();
+        if(!album[dailyDate]){ album[dailyDate] = {a:animalFor(dailyDate), won:false, lvl:level, n:0}; saveAlbum(); }
+        msg(`Svaret var ${secret}. Du får en 🐾 i albumet för att du försökte. Nytt djur i morgon!`);
+      } else msg(`Svaret var ${secret}. Försök igen!`);
     } else {
       msg(hint(g,res));
       render();
@@ -980,8 +1127,9 @@ function done(id){
 }
 
 /* ---------- after a win: reflect, then word card ---------- */
-function afterWin(){
+function afterWin(isDaily, fresh){
   const steps = [];
+  if(isDaily) steps.push(next=>showSticker(next, fresh));
   if(settings.reflect && stats.solved % 3 === 1) steps.push(showReflect);
   if(settings.words) steps.push(showWord);
   runSteps(steps);
@@ -1147,7 +1295,7 @@ document.getElementById("qSkip").onclick = ()=>done("quizOv");
 function showLevel(){ document.getElementById("lvlName").textContent = LEVELS[level].name; document.getElementById("lvlSel").value = String(level); document.getElementById("s_level").value = String(level); }
 function setLevel(l){
   level = l; store.set("sj_level", String(l)); showLevel();
-  newGame(); refit();
+  newGame("daily"); refit();
 }
 /* level is chosen in the header dropdown or in settings; ask only if a game is under way */
 function requestLevel(l){
@@ -1161,7 +1309,92 @@ document.getElementById("confNo").onclick = cancelLevel;
 document.getElementById("confYes").onclick = ()=>{ close("confOv"); if(pendingLevel!=null) setLevel(pendingLevel); pendingLevel = null; };
 
 /* ↻ starts a new game at the same level, as before */
-document.getElementById("newBtn").onclick=()=>{ if(!over && guesses.length>0){ stats.run=0; saveStats(); } newGame(); };
+function openModes(){
+  const done = dailyDone(level), b = document.getElementById("mDaily");
+  b.disabled = done;
+  document.getElementById("mDailySub").textContent = done
+    ? `Klar för i dag på ${LEVELS[level].name}! Nästa kommer i morgon.`
+    : (mode==="daily" && guesses.length && !over) ? "Du är mitt i dagens. Fortsätt där du var." : "Lös den och få dagens djur till albumet.";
+  open("modeOv");
+}
+function startMode(m){
+  close("modeOv");
+  if(mode==="free" && !over && guesses.length>0){ stats.run=0; saveStats(); }
+  newGame(m);
+}
+document.getElementById("newBtn").onclick = openModes;
+document.getElementById("mDaily").onclick = ()=>startMode("daily");
+document.getElementById("mFree").onclick = ()=>startMode("free");
+document.getElementById("modeCancel").onclick = ()=>close("modeOv");
+
+/* ---------- sticker reveal + sharing ---------- */
+function shareText(){
+  const d = new Date(dailyDate+"T12:00:00");
+  const head = `Sifferjakt ${d.getDate()} ${["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"][d.getMonth()]} · ${LEVELS[level].name} · ${guesses[guesses.length-1]===secret ? guesses.length : "X"}/6`;
+  const cb = document.body.classList.contains("cb");
+  const sq = {g: cb ? "🟦" : "🟩", y: cb ? "🟧" : "🟨", x: "⬜"};
+  return head + "\n" + guesses.map(g=>score(g).map(r=>sq[r]).join("")).join("\n");
+}
+async function doShare(){
+  const t = shareText(), box = document.getElementById("shareBox");
+  try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(t); box.textContent = t + "\n\nKopierat!"; box.hidden = false; return; }catch(e){}
+  box.textContent = t; box.hidden = false;
+}
+let stkSayText = [];
+function showSticker(next, fresh){
+  const [emo, name] = ANIMALS[animalFor(dailyDate)];
+  const n = foundAnimals().size;
+  document.getElementById("shareBox").hidden = true;
+  const e = document.getElementById("stkEmo"); e.textContent = emo; e.style.animation = "none"; void e.offsetWidth; e.style.animation = "";
+  document.getElementById("stkKick").textContent = fresh ? "Dagens djur" : "Dagens djur har du redan";
+  document.getElementById("stkName").textContent = name.split(" ")[1].replace(/^./, c=>c.toUpperCase());
+  const txt = fresh ? `Nu har du ${n} av ${ANIMALS.length} djur i albumet.` : `Du har ${n} av ${ANIMALS.length} djur. Kom tillbaka i morgon för ett nytt!`;
+  document.getElementById("stkTxt").textContent = txt;
+  stkSayText = [`Dagens djur är ${name}!`, txt];
+  openStep("stkOv", next);
+  if(fresh){ sfx("win"); }
+  autoSpeak(stkSayText);
+}
+document.getElementById("stkSay").onclick = ()=>speak(stkSayText, true);
+document.getElementById("stkShare").onclick = doShare;
+document.getElementById("stkDone").onclick = ()=>done("stkOv");
+document.getElementById("stkAlbum").onclick = ()=>{ done("stkOv"); openAlbum(); };
+
+/* ---------- album: calendar month + collection ---------- */
+let calY, calM;
+const MONTHS = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+function firstAlbumMonth(){ const ks = Object.keys(album).sort(); return ks.length ? ks[0].slice(0,7) : today().slice(0,7); }
+function renderAlbum(){
+  const t = today(), found = foundAnimals();
+  document.getElementById("albCount").textContent = found.size ? `${found.size} av ${ANIMALS.length} djur hittade` : "Inga djur än. Lös dagens Sifferjakt!";
+  document.getElementById("calMonth").textContent = `${MONTHS[calM]} ${calY}`;
+  const ym = `${calY}-${String(calM+1).padStart(2,"0")}`;
+  document.getElementById("calNext").disabled = ym >= t.slice(0,7);
+  document.getElementById("calPrev").disabled = ym <= firstAlbumMonth();
+  const first = new Date(calY, calM, 1), days = new Date(calY, calM+1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;   /* Monday first */
+  let h = ["M","T","O","T","F","L","S"].map(d=>`<div class="dh">${d}</div>`).join("");
+  for(let i=0;i<lead;i++) h += '<div class="d empty"></div>';
+  for(let d=1; d<=days; d++){
+    const ds = `${ym}-${String(d).padStart(2,"0")}`, e = album[ds];
+    let cls = "d", inner = "";
+    if(ds > t) cls += " future";
+    if(ds === t) cls += " today";
+    if(e && e.won) inner = ANIMALS[e.a][0];
+    else if(e){ cls += " paw"; inner = "🐾"; }
+    h += `<div class="${cls}" aria-label="${d} ${MONTHS[calM]}${e&&e.won?", "+ANIMALS[e.a][1]:""}"><span class="n">${d}</span>${inner}</div>`;
+  }
+  document.getElementById("cal").innerHTML = h;
+  document.getElementById("coll").innerHTML = ANIMAL_ORDER.map(i=>found.has(i) ? `<span title="${ANIMALS[i][1]}">${ANIMALS[i][0]}</span>` : '<span class="miss">?</span>').join("");
+}
+function openAlbum(){ const t = today(); calY = +t.slice(0,4); calM = +t.slice(5,7)-1; renderAlbum(); open("albOv"); }
+document.getElementById("albumBtn").onclick = openAlbum;
+document.getElementById("albDone").onclick = ()=>done("albOv");
+document.getElementById("calPrev").onclick = ()=>{ if(--calM<0){ calM=11; calY--; } renderAlbum(); };
+document.getElementById("calNext").onclick = ()=>{ if(++calM>11){ calM=0; calY++; } renderAlbum(); };
+
+/* a new day while the page stays open: offer the new daily next time ↻ is pressed (mode sheet reads today()) */
 
 /* ---------- help sheet ---------- */
 function buildHelp(){
@@ -1284,7 +1517,7 @@ buildHelp();
 applySettings();
 const firstTime = store.get("sj_seenHelp")!=="1";
 if(firstTime) open("helpOv");
-newGame();
+newGame(dailyDone(level) ? "free" : "daily");
 
 /* Bigger screens (iPad): scale the whole layout up to fill the space, phones stay at 1 */
 /* height of the slot = the taller of: intro, or card with a two-line message (+ "Det du vet" if on).
