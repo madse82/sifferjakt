@@ -244,6 +244,10 @@
   .coll span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:19px;border-radius:10px;background:#fff;border:2px solid var(--key)}
   .coll span.miss{font-size:14px;font-weight:900;color:var(--border);background:none}
   @media (max-width:385px){ .ibtn{width:34px;height:34px;border-radius:12px} .ibtn svg{width:19px;height:19px} .hright{gap:3px} .chip{padding:0 6px;height:30px} h1{font-size:23px} }
+  /* v8: when a game is over the keyboard turns into the next-step buttons */
+  #keys.end{display:flex;flex-direction:column;justify-content:center;gap:10px}
+  #keys.end .big{width:100%;height:60px;font-size:20px;animation:enter .4s ease-out both}
+  #keys.end .big.sec{height:50px;font-size:17px}
   .albumCount{font-size:16px;font-weight:900;text-align:center;color:var(--ink)}
 </style>
 </head>
@@ -960,7 +964,7 @@ function renderKnown(){
 function buildKeys(){
   const ops = LEVELS[level].ops;
   const rows = [["1","2","3","4","5"],["6","7","8","9","0"],[...ops, ...(LEVELS[level].lockEq!=null?[]:["="]),"⌫","OK"]];
-  const k = document.getElementById("keys"); k.innerHTML="";
+  const k = document.getElementById("keys"); k.innerHTML=""; k.classList.remove("end"); k.style.minHeight = "";
   rows.forEach(row=>{
     const d=document.createElement("div"); d.className="krow";
     row.forEach(ch=>{
@@ -978,6 +982,20 @@ function buildKeys(){
 
 let lastMsg = "";
 let msgBeforeFirst = false;   /* an error before the first guess shows the message box after all */
+/* game over: swap the keyboard for big buttons, in the same space so nothing jumps */
+function showEnd(){
+  const k = document.getElementById("keys");
+  k.style.minHeight = k.offsetHeight + "px";
+  k.innerHTML = ""; k.classList.add("end");
+  const add = (txt, cls, fn)=>{ const b = document.createElement("button"); b.className = "big "+cls; b.textContent = txt; b.onclick = fn; k.appendChild(b); return b; };
+  if(mode==="daily"){
+    add("Spela mer 🎲", "pri", ()=>newGame("free")).id = "endGo";
+    add("Mitt album", "sec", openAlbum);
+  } else {
+    add("Nytt spel", "pri", ()=>newGame("free")).id = "endGo";
+    if(!dailyDone(level)) add("Dagens Sifferjakt 📅", "sec", ()=>newGame("daily"));
+  }
+}
 function firstMove(){ return guesses.length===0 && !over; }
 let topIntro = null;   /* which box is showing: true = intro, false = card, null = not drawn yet */
 function updateTop(){
@@ -1086,11 +1104,11 @@ function submit(){
         const prev = album[dailyDate];
         if(!prev || !prev.won){ album[dailyDate] = {a:animalFor(dailyDate), won:true, lvl:level, n:guesses.length}; saveAlbum(); fresh = true; }
       }
-      msg(["Superbra!","Snyggt räknat!","Du är ett mattegeni!"][Math.floor(Math.random()*3)] + " Tryck på ↻ för ett nytt.");
-      confetti(); sfx("win");
+      msg(["Superbra!","Snyggt räknat!","Du är ett mattegeni!"][Math.floor(Math.random()*3)]);
+      showEnd(); confetti(); sfx("win");
       setTimeout(()=>afterWin(isDaily, fresh), 1400);
     } else if(guesses.length===ROWS){
-      over=true; stats.run=0; saveStats(); sfx("lose");
+      over=true; stats.run=0; saveStats(); sfx("lose"); showEnd();
       if(isDaily){
         daily[dk] = {g:guesses.slice(), done:true, won:false}; saveDaily();
         if(!album[dailyDate]){ album[dailyDate] = {a:animalFor(dailyDate), won:false, lvl:level, n:0}; saveAlbum(); }
@@ -1501,6 +1519,7 @@ document.addEventListener("keydown",e=>{
     return;
   }
   let k=e.key;
+  if(over && k==="Enter"){ const b = document.getElementById("endGo"); if(b){ e.preventDefault(); b.click(); } return; }
   if(k==="Enter") k="OK"; else if(k==="Backspace") k="⌫";
   else if(k==="-") k="−"; else if(k==="*"||k==="x") k="×";
   if(/^[0-9]$/.test(k)||k==="="||k==="OK"||k==="⌫"||LEVELS[level].ops.includes(k)){ e.preventDefault(); press(k); }
